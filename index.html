@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="theme-color" content="#0a0a0f"/>
+<title>Arena Champions — Apuesta y Gana</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --gold:#FFB800;--gold-dark:#cc9200;--gold-light:#fff0b3;
+  --green:#00d68f;--green-dark:#00a36e;
+  --red:#ff4d4d;--blue:#4d9fff;
+  --bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c27;--surface3:#24243a;
+  --border:#ffffff14;--border2:#ffffff22;
+  --text:#f0f0f0;--text2:#a0a0b8;--text3:#606078;
+  --radius:12px;--radius-sm:8px;--radius-lg:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.display{font-family:'Bebas Neue',sans-serif;letter-spacing:.05em}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ===== TUTORIAL OVERLAY ===== */
+.tutorial-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
+.tutorial-box{background:var(--surface);border:1px solid var(--gold-dark);border-radius:20px;padding:0;width:100%;max-width:380px;overflow:hidden;animation:popIn .3s ease}
+@keyframes popIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.tut-header{background:linear-gradient(135deg,#1a1200,#241800);padding:20px;text-align:center;border-bottom:1px solid var(--gold-dark)}
+.tut-emoji{font-size:48px;display:block;margin-bottom:8px}
+.tut-title{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gold);letter-spacing:.06em}
+.tut-sub{font-size:12px;color:var(--text2);margin-top:4px}
+.tut-body{padding:20px}
+.tut-step{display:none}
+.tut-step.active{display:block;animation:fadeIn .2s ease}
+.tut-step-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.tut-step-ico{font-size:22px}
+.tut-step-desc{font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:14px}
+.tut-tip{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--gold);margin-bottom:14px}
+.tut-progress{display:flex;gap:4px;justify-content:center;margin-bottom:14px}
+.tut-dot{width:8px;height:8px;border-radius:50%;background:var(--surface3);transition:all .2s}
+.tut-dot.on{background:var(--gold);width:20px;border-radius:4px}
+.tut-footer{display:flex;gap:8px}
+.tut-skip{flex:1;padding:11px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text2);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+.tut-next{flex:2;padding:11px;background:var(--gold);border:none;border-radius:var(--radius-sm);color:#000;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.06em;cursor:pointer}
+.tut-next:hover{background:var(--gold-dark)}
+
+/* ===== TOPBAR ===== */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.08em;color:var(--gold)}
+.logo-sub{font-size:9px;color:var(--text2);font-family:'Outfit',sans-serif;letter-spacing:.04em}
+.wallets{display:flex;gap:6px}
+.wpill{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700}
+.w-s{color:var(--gold)}.w-c{color:var(--green)}
+.help-btn{width:28px;height:28px;border-radius:50%;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* ===== TABS ===== */
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:52px;padding:10px 6px;border:none;background:transparent;color:var(--text2);font-family:'Outfit',sans-serif;font-size:10px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tab .ti{font-size:17px}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* ===== SECTIONS ===== */
+.sec{display:none;padding:12px;padding-bottom:70px;animation:fadeIn .2s ease}
+.sec.on{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== CARDS ===== */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:10px}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.05em;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.hint{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--surface3);color:var(--text2);font-size:11px;font-family:'Outfit',sans-serif;cursor:pointer;margin-left:4px;font-weight:700;flex-shrink:0}
+
+/* ===== BUTTONS ===== */
+.btn{padding:10px 16px;border-radius:var(--radius-sm);font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .15s}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:var(--gold);color:#000}
+.btn-green{background:var(--green);color:#000}
+.btn-red{background:var(--red);color:#fff}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border2)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-full{width:100%;padding:13px;font-size:14px}
+.btn-sm{padding:6px 12px;font-size:11px}
+
+/* ===== FORM ===== */
+.flabel{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.finput,.fsel{width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'Outfit',sans-serif;font-size:14px}
+.finput:focus,.fsel:focus{outline:none;border-color:var(--gold)}
+.fsel option{background:var(--surface2)}
+.fg{margin-bottom:10px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ===== CHAMPS ===== */
+.champs-g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+.cc{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:9px 5px;text-align:center;cursor:pointer;transition:all .2s}
+.cc:hover,.cc.sel{border:2px solid var(--gold);background:var(--surface3)}
+.ce{font-size:30px;display:block;margin-bottom:3px}
+.cn{font-size:11px;font-weight:700;color:var(--text)}
+.ct{font-size:9px;color:var(--text2);margin-bottom:5px}
+.sbar{height:3px;background:var(--bg);border-radius:2px;margin-top:2px}
+.srow{display:flex;align-items:center;gap:3px;margin-top:2px}
+.slbl{font-size:9px;color:var(--text3);width:20px}
+
+/* ===== STATS ===== */
+.stat-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.stat-lbl{font-size:11px;color:var(--text2);width:78px}
+.stat-bar{flex:1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+.stat-fill{height:100%;border-radius:3px;transition:width .4s}
+.stat-val{font-size:11px;font-weight:700;width:24px;text-align:right}
+
+/* ===== POZO ===== */
+.pozo-box{background:linear-gradient(135deg,#1a1500,#241c00);border:1px solid var(--gold-dark);border-radius:var(--radius);padding:14px;text-align:center;margin-bottom:10px}
+.pozo-num{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--gold);letter-spacing:.04em}
+.pozo-lbl{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.pozo-meta{display:flex;justify-content:center;gap:18px;margin-top:8px;font-size:11px}
+.pm{display:flex;flex-direction:column;align-items:center;gap:1px}
+.pm-v{font-weight:700}.pm-l{color:var(--text2)}
+
+/* ===== ROOMS ===== */
+.room-row{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:11px;margin-bottom:7px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border .15s}
+.room-row:hover{border-color:var(--gold)}
+.room-ico{font-size:26px;flex-shrink:0}
+.room-info{flex:1}
+.room-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:1px}
+.room-meta{font-size:10px;color:var(--text2)}
+.room-pozo{font-size:13px;font-weight:700;color:var(--gold)}
+.badge{font-size:9px;padding:2px 7px;border-radius:10px;font-weight:700}
+.bw{background:#2a1e00;color:var(--gold)}.bl{background:#002a1a;color:var(--green)}.bd{background:var(--surface3);color:var(--text2)}
+
+/* ===== JUGADORES ===== */
+.jug-g{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
+.jug{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 3px;text-align:center}
+.je{font-size:20px;display:block}
+.jn{font-size:9px;color:var(--text);font-weight:600;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.jb{font-size:9px;color:var(--green);font-weight:700}
+.jslot{background:var(--bg);border:1px dashed var(--border2);border-radius:var(--radius-sm);padding:7px 3px;text-align:center;color:var(--text3);font-size:9px;display:flex;align-items:center;justify-content:center}
+
+/* ===== TRACK ===== */
+.track-wrap{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:10px}
+.lane{height:40px;display:flex;align-items:center;border-bottom:1px solid var(--border);position:relative}
+.lane:last-child{border-bottom:none}
+.lane-lbl{font-size:9px;color:var(--text2);width:52px;padding-left:6px;flex-shrink:0;font-weight:600;overflow:hidden;white-space:nowrap}
+.lane-tr{flex:1;position:relative;height:100%}
+.runner{position:absolute;font-size:18px;top:50%;transform:translateY(-50%);transition:left .22s linear}
+.finish{position:absolute;right:4px;top:0;bottom:0;width:2px;background:var(--red)}
+
+/* ===== RESULT ===== */
+.res-win{background:linear-gradient(135deg,#001a0d,#002215);border:1px solid var(--green);border-radius:var(--radius);padding:14px;text-align:center;margin-top:10px}
+.res-lose{background:linear-gradient(135deg,#1a0000,#250000);border:1px solid var(--red);border-radius:var(--radius);padding:14px;text-align:center;margin-top:10px}
+.res-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.06em;margin-bottom:5px}
+.res-win .res-title{color:var(--green)}.res-lose .res-title{color:var(--red)}
+.res-sub{font-size:12px;color:var(--text2);line-height:1.7}
+
+/* ===== PAGO ===== */
+.pago-card{background:linear-gradient(135deg,#0d1a0d,#0d1500);border:1px solid #00d68f44;border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.pago-title{font-size:13px;font-weight:700;color:var(--green);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.pago-method{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px;margin-bottom:7px;display:flex;align-items:center;gap:10px}
+.pago-ico{font-size:26px;flex-shrink:0}
+.pago-name{font-size:13px;font-weight:700;color:var(--text)}
+.pago-num{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--gold);letter-spacing:.04em}
+.pago-titular{font-size:10px;color:var(--text2)}
+.copy-btn{margin-left:auto;padding:5px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text2);font-size:11px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600}
+.copy-btn:active{background:var(--surface3);color:var(--gold)}
+
+/* ===== RECARGAR ===== */
+.rec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.ritem{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 6px;text-align:center;cursor:pointer;transition:all .2s}
+.ritem:hover{border-color:var(--gold)}
+.ritem.sel{border:2px solid var(--gold);background:var(--surface3)}
+.r-amt{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--gold)}
+.r-lbl{font-size:9px;color:var(--text2);margin:2px 0}
+.r-bonus{font-size:9px;color:var(--green);font-weight:700}
+
+/* ===== HISTORIAL ===== */
+.hist-row{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 11px;display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.hist-name{font-size:12px;font-weight:700;color:var(--text)}
+.hist-meta{font-size:10px;color:var(--text2);margin-top:1px}
+.hist-amt{font-size:13px;font-weight:700}
+.hist-casa{font-size:9px;color:var(--gold)}
+.sc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.sc{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px;text-align:center}
+.sc-n{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.04em}
+.sc-l{font-size:9px;color:var(--text2);margin-top:2px}
+
+/* ===== ADMIN ===== */
+.admin-box{background:linear-gradient(135deg,#0a0020,#150030);border:1px solid #7c3fff55;border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.admin-title{font-size:13px;font-weight:700;color:#b07fff;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+/* ===== NOTIF ===== */
+.notif{border-radius:var(--radius-sm);padding:9px 14px;font-size:12px;font-weight:600;margin-bottom:8px;display:none;align-items:center;gap:7px;position:sticky;top:60px;z-index:90}
+.notif.show{display:flex}
+.nok{background:#001a0d;border:1px solid var(--green);color:var(--green)}
+.nfail{background:#1a0000;border:1px solid var(--red);color:var(--red)}
+.ninfo{background:#001020;border:1px solid var(--blue);color:var(--blue)}
+
+/* ===== TOOLTIP ===== */
+.tooltip-overlay{position:fixed;inset:0;z-index:500;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:rgba(0,0,0,.6)}
+.tooltip-box{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:16px;width:100%;max-width:360px;animation:slideUp .2s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.tooltip-title{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.tooltip-desc{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:12px}
+.tooltip-close{width:100%;padding:10px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+
+@media(max-width:360px){.champs-g{grid-template-columns:repeat(2,1fr)}.rec-grid{grid-template-columns:repeat(2,1fr)}.frow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ===== TUTORIAL OVERLAY ===== -->
+<div class="tutorial-overlay" id="tutorialOverlay">
+  <div class="tutorial-box">
+    <div class="tut-header">
+      <span class="tut-emoji" id="tutEmoji">🏆</span>
+      <div class="tut-title">ARENA CHAMPIONS</div>
+      <div class="tut-sub">Guía rápida — 6 pasos simples</div>
+    </div>
+    <div class="tut-body">
+      <div class="tut-progress" id="tutProgress"></div>
+      <div id="tutSteps"></div>
+      <div class="tut-footer">
+        <button class="tut-skip" onclick="cerrarTutorial()">Saltar</button>
+        <button class="tut-next" id="tutNextBtn" onclick="tutNext()">SIGUIENTE →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOOLTIP ===== -->
+<div class="tooltip-overlay" id="tooltipOverlay" style="display:none" onclick="cerrarTooltip()">
+  <div class="tooltip-box" onclick="event.stopPropagation()">
+    <div class="tooltip-title" id="tooltipTitle"></div>
+    <div class="tooltip-desc" id="tooltipDesc"></div>
+    <button class="tooltip-close" onclick="cerrarTooltip()">Entendido ✓</button>
+  </div>
+</div>
+
+<!-- ===== NOTIF ===== -->
+<div class="notif nok" id="notif"></div>
+
+<!-- ===== TOPBAR ===== -->
+<div class="topbar">
+  <div>
+    <div class="logo">🏆 Arena Champions</div>
+    <div class="logo-sub">Apuesta · Entrena · Gana</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px">
+    <div class="wallets">
+      <div class="wpill">🪙 <span class="w-s" id="wSoles">S/. 10.00</span></div>
+      <div class="wpill">📊 <span class="w-c" id="wCasa">S/. 0.00</span></div>
+    </div>
+    <button class="help-btn" onclick="abrirTutorial()" title="Ayuda">?</button>
+  </div>
+</div>
+
+<!-- ===== TABS ===== -->
+<div class="tabs">
+  <button class="tab on" onclick="goTab('inicio',this)"><span class="ti">🏠</span>Inicio</button>
+  <button class="tab" onclick="goTab('campeon',this)"><span class="ti">⭐</span>Campeón</button>
+  <button class="tab" onclick="goTab('sala',this)"><span class="ti">🎮</span>Sala</button>
+  <button class="tab" onclick="goTab('apostar',this)"><span class="ti">🔥</span>Apostar</button>
+  <button class="tab" onclick="goTab('recargar',this)"><span class="ti">💳</span>Recargar</button>
+  <button class="tab" onclick="goTab('historial',this)"><span class="ti">📋</span>Historial</button>
+  <button class="tab" onclick="goTab('admin',this)"><span class="ti">🔐</span>Admin</button>
+</div>
+
+<!-- ===== INICIO ===== -->
+<div class="sec on" id="sec-inicio">
+  <div style="background:linear-gradient(135deg,#1a1200,#0a0a0f);border:1px solid var(--gold-dark);border-radius:var(--radius-lg);padding:18px;text-align:center;margin-bottom:10px">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--gold);letter-spacing:.06em;line-height:1">ARENA CHAMPIONS</div>
+    <div style="font-size:12px;color:var(--text2);margin:6px 0 14px">Entrena tu campeón · Apuesta · Gana soles reales</div>
+    <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap">
+      <span style="background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--text2)">🏃 Carreras</span>
+      <span style="background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--text2)">🥊 Boxeo</span>
+      <span style="background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--text2)">🐴 Caballos</span>
+      <span style="background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--text2)">🏊 Natación</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📖 Cómo jugar <span class="hint" onclick="showTip('guia','📖 Cómo funciona el juego','El juego funciona en 4 pasos simples: primero elige y entrena tu campeón virtual, luego entra a una sala de competencia, apuesta tus soles y si tu campeón gana ¡te llevas el pozo! El sistema descuenta y suma el dinero automáticamente, tú no tienes que hacer nada manual dentro del juego.')">?</span></div>
+    <div style="display:flex;flex-direction:column;gap:9px">
+      <div style="display:flex;gap:11px;align-items:flex-start">
+        <div style="background:var(--gold);color:#000;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;margin-top:1px">1</div>
+        <div><div style="font-size:13px;font-weight:700">Recarga tu saldo</div><div style="font-size:12px;color:var(--text2)">Ve a la pestaña 💳 Recargar, elige el monto y Yape/BCP al número indicado. En minutos tienes tu saldo.</div></div>
+      </div>
+      <div style="display:flex;gap:11px;align-items:flex-start">
+        <div style="background:var(--gold);color:#000;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;margin-top:1px">2</div>
+        <div><div style="font-size:13px;font-weight:700">Elige tu campeón</div><div style="font-size:12px;color:var(--text2)">Ve a ⭐ Campeón. Cada uno tiene stats distintos: velocidad, fuerza, resistencia y suerte.</div></div>
+      </div>
+      <div style="display:flex;gap:11px;align-items:flex-start">
+        <div style="background:var(--gold);color:#000;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;margin-top:1px">3</div>
+        <div><div style="font-size:13px;font-weight:700">Entrénalo</div><div style="font-size:12px;color:var(--text2)">Gasta soles en entrenamiento: dieta, pesas, vitaminas. Mientras más lo entrenes, más chances de ganar.</div></div>
+      </div>
+      <div style="display:flex;gap:11px;align-items:flex-start">
+        <div style="background:var(--gold);color:#000;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;margin-top:1px">4</div>
+        <div><div style="font-size:13px;font-weight:700">Entra a una sala y apuesta</div><div style="font-size:12px;color:var(--text2)">Ve a 🎮 Sala, crea o únete a una sala. El pozo se arma con todos los jugadores. Ganas el pozo menos 15%.</div></div>
+      </div>
+      <div style="display:flex;gap:11px;align-items:flex-start">
+        <div style="background:var(--green);color:#000;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:1px">💰</div>
+        <div><div style="font-size:13px;font-weight:700">Retira tus ganancias</div><div style="font-size:12px;color:var(--text2)">Si ganas, te acreditamos los soles. Para retirar, escríbenos al WhatsApp del juego y te enviamos tu plata por Yape.</div></div>
+      </div>
+    </div>
+    <button class="btn btn-gold btn-full" style="margin-top:12px" onclick="abrirTutorial()">Ver tutorial completo →</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚖️ El sistema de dinero <span class="hint" onclick="showTip('dinero','⚖️ ¿Cómo funciona el dinero?','Todo es automático. Cuando recargas S/. 10, el sistema te acredita S/. 10 en saldo. Cuando gastas S/. 2 en entrenar, el sistema lo descuenta solo. Cuando ganas una carrera, el sistema te suma el premio automáticamente. Cuando pierdes, el sistema lo descuenta solo. Tú como jugador no tienes que hacer nada manual. Solo recarga, juega y retira.')">?</span></div>
+    <div style="display:flex;flex-direction:column;gap:7px">
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:10px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">💳</span>
+        <div><div style="font-size:12px;font-weight:700">Recargas</div><div style="font-size:11px;color:var(--text2)">Pagas por Yape/BCP → te acreditamos el saldo automático</div></div>
+      </div>
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:10px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">🏋️</span>
+        <div><div style="font-size:12px;font-weight:700">Entrenamiento</div><div style="font-size:11px;color:var(--text2)">El juego descuenta el costo automáticamente de tu saldo</div></div>
+      </div>
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:10px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">🏆</span>
+        <div><div style="font-size:12px;font-weight:700">Ganas</div><div style="font-size:11px;color:var(--text2)">El sistema suma el premio al ganador automáticamente (pozo − 15%)</div></div>
+      </div>
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:10px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">💸</span>
+        <div><div style="font-size:12px;font-weight:700">Retiros</div><div style="font-size:11px;color:var(--text2)">Escríbenos al WhatsApp → te enviamos tu plata por Yape en minutos</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CAMPEÓN ===== -->
+<div class="sec" id="sec-campeon">
+  <div class="card">
+    <div class="card-title">⭐ Elige tu campeón
+      <span class="hint" onclick="showTip('champ','⭐ Campeones','Cada campeón tiene 4 estadísticas: Velocidad (VEL), Fuerza (FUE), Resistencia (RES) y Suerte (SUE). Dependiendo del tipo de competencia, unas stats importan más que otras. En boxeo importa más la fuerza. En carreras, la velocidad. Elige el que mejor se adapte al deporte que más juegas.')">?</span>
+    </div>
+    <div class="champs-g" id="champsGrid"></div>
+    <button class="btn btn-gold btn-full" onclick="confirmarChamp()">✓ Confirmar campeón</button>
+  </div>
+  <div class="card" id="panelEntrenar" style="display:none">
+    <div class="card-title">💪 Entrenar a <span id="champTitleName" style="color:var(--gold)"></span>
+      <span class="hint" onclick="showTip('train','💪 Entrenamiento','Gastar soles en entrenar sube los stats de tu campeón. Más stats = más chance de ganar. El costo se descuenta automáticamente de tu saldo. Ejemplo: pagas S/. 2 en Dieta → el juego te quita S/. 2 y sube +5 Resistencia y +3 Suerte a tu campeón. ¡Entrena antes de apostar!')">?</span>
+    </div>
+    <div id="statsDisplay" style="margin-bottom:12px"></div>
+    <div style="font-size:10px;color:var(--text2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Opciones de entrenamiento:</div>
+    <div id="trainBtns" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>
+  </div>
+</div>
+
+<!-- ===== SALA ===== -->
+<div class="sec" id="sec-sala">
+  <div class="card">
+    <div class="card-title">➕ Crear sala
+      <span class="hint" onclick="showTip('sala','🎮 Sala de juego','Una sala es una partida donde varios jugadores compiten. Tú creas la sala eligiendo el tipo de combate, cuánto apuesta cada uno y el máximo de jugadores. Bots entran automáticamente para que nunca estés solo. Cuando inicias la competencia, el sistema calcula el ganador según los stats de cada campeón.')">?</span>
+    </div>
+    <div class="fg"><label class="flabel">Nombre de sala</label><input class="finput" id="salaName" placeholder="Ej: Gran carrera del viernes"/></div>
+    <div class="frow">
+      <div class="fg"><label class="flabel">Tipo de combate</label>
+        <select class="fsel" id="salaType">
+          <option value="carrera">🏃 Carrera a pie</option>
+          <option value="caballos">🐴 Caballos</option>
+          <option value="boxeo">🥊 Boxeo</option>
+          <option value="natacion">🏊 Natación</option>
+          <option value="ciclismo">🚴 Ciclismo</option>
+          <option value="futbol">⚽ Fútbol</option>
+        </select>
+      </div>
+      <div class="fg"><label class="flabel">Max jugadores</label>
+        <select class="fsel" id="salaMax">
+          <option value="2">2 jugadores</option>
+          <option value="3">3 jugadores</option>
+          <option value="4">4 jugadores</option>
+          <option value="6">6 jugadores</option>
+          <option value="10">10 jugadores</option>
+          <option value="999">Sin límite</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label class="flabel">Mi apuesta (S/.) — mínimo S/. 1</label><input class="finput" id="salaApuesta" type="number" placeholder="Ej: 5" min="1" step="0.5"/></div>
+    <button class="btn btn-gold btn-full" onclick="crearSala()">🎮 Crear sala</button>
+  </div>
+  <div class="card">
+    <div class="card-title">🚪 Salas activas</div>
+    <div id="roomList"><div style="text-align:center;padding:1.5rem;color:var(--text3);font-size:12px">No hay salas. ¡Crea una!</div></div>
+  </div>
+</div>
+
+<!-- ===== APOSTAR ===== -->
+<div class="sec" id="sec-apostar">
+  <div id="salaActivaContent"><div style="text-align:center;padding:3rem 1rem;color:var(--text2);font-size:13px">Primero crea o únete a una sala desde 🎮 Sala</div></div>
+</div>
+
+<!-- ===== RECARGAR ===== -->
+<div class="sec" id="sec-recargar">
+  <div class="card">
+    <div class="card-title">💳 Recargar saldo
+      <span class="hint" onclick="showTip('rec','💳 Cómo recargar','1. Elige el monto que quieres recargar. 2. Yapea o transfiere al número de cuenta indicado abajo. 3. Envía la captura del pago al WhatsApp del juego. 4. En menos de 5 minutos te acreditamos el saldo. Los bonos se suman automáticamente. Por ejemplo si recargas S/. 20 recibes S/. 23 en tu cuenta.')">?</span>
+    </div>
+    <div class="rec-grid" id="recGrid"></div>
+    <div id="recSelBox" style="display:none;margin-bottom:10px">
+      <div style="background:var(--surface2);border:1px solid var(--gold-dark);border-radius:var(--radius);padding:12px;text-align:center;margin-bottom:10px">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">Monto a pagar:</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--gold)" id="recSelAmt">S/. 0</div>
+        <div style="font-size:11px;color:var(--green);margin-top:2px" id="recSelBonus"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pago-card">
+    <div class="pago-title">💚 Datos de pago — Yapea o transfiere aquí:</div>
+    <div class="pago-method">
+      <div class="pago-ico">💚</div>
+      <div style="flex:1">
+        <div class="pago-name">Yape</div>
+        <div class="pago-num" id="yapeNum">999-999-999</div>
+        <div class="pago-titular" id="yapeTitular">Titular: Tu Nombre</div>
+      </div>
+      <button class="copy-btn" onclick="copiar('yapeNum')">Copiar</button>
+    </div>
+    <div class="pago-method">
+      <div class="pago-ico">💙</div>
+      <div style="flex:1">
+        <div class="pago-name">BCP — Cuenta de ahorros</div>
+        <div class="pago-num" id="bcpNum">000-000000-0-00</div>
+        <div class="pago-titular" id="bcpTitular">Titular: Tu Nombre</div>
+      </div>
+      <button class="copy-btn" onclick="copiar('bcpNum')">Copiar</button>
+    </div>
+    <div class="pago-method">
+      <div class="pago-ico">🔢</div>
+      <div style="flex:1">
+        <div class="pago-name">Cuenta Interbancaria (CCI)</div>
+        <div class="pago-num" id="bcpCCI" style="font-size:13px">00219110602871701253</div>
+        <div class="pago-titular" id="bcpTitular2">Titular: Osmar Deivis Herrera Lozano</div>
+      </div>
+      <button class="copy-btn" onclick="copiar('bcpCCI')">Copiar</button>
+    </div>
+    <div style="font-size:11px;color:var(--text2);margin-top:8px;line-height:1.7">
+      📸 Después de pagar envía la <strong style="color:var(--text)">captura de tu pago</strong> al WhatsApp de abajo. Te acreditamos en menos de 5 minutos.
+    </div>
+    <button style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:11px;background:#25D366;border:none;border-radius:var(--radius-sm);color:#000;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;cursor:pointer" onclick="abrirWA('recarga')">
+      📱 Confirmar mi pago por WhatsApp
+    </button>
+  </div>
+</div>
+
+<!-- ===== HISTORIAL ===== -->
+<div class="sec" id="sec-historial">
+  <div class="sc-row">
+    <div class="sc"><div class="sc-n" style="color:var(--text)" id="stP">0</div><div class="sc-l">Partidas</div></div>
+    <div class="sc"><div class="sc-n" style="color:var(--gold)" id="stA">S/. 0</div><div class="sc-l">Apostado</div></div>
+    <div class="sc"><div class="sc-n" style="color:var(--green)" id="stC">S/. 0</div><div class="sc-l">Casa ganó</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📋 Mis partidas</div>
+    <div id="histContent"><div style="text-align:center;padding:2rem;color:var(--text3);font-size:12px">Sin partidas aún</div></div>
+  </div>
+</div>
+
+<!-- ===== ADMIN ===== -->
+<div class="sec" id="sec-admin">
+  <div class="admin-box">
+    <div class="admin-title">🔐 Panel Admin — Solo para el dueño del juego</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:12px;line-height:1.7">Aquí acreditas saldo cuando alguien te haga un pago. Ingresa la contraseña de admin y el monto a acreditar.</div>
+    <div class="fg"><label class="flabel">Contraseña admin</label><input class="finput" type="password" id="adminPass" placeholder="Contraseña secreta"/></div>
+    <div class="fg"><label class="flabel">Apodo del jugador (referencia)</label><input class="finput" id="adminJugador" placeholder="Ej: Carlos - pago 10 soles"/></div>
+    <div class="fg"><label class="flabel">Monto a acreditar (S/.)</label><input class="finput" type="number" id="adminMonto" placeholder="Ej: 10.00" min="1" step="0.5"/></div>
+    <button class="btn btn-full" style="background:#7c3fff;color:#fff;margin-bottom:8px" onclick="adminAcreditar()">✓ Acreditar saldo</button>
+    <div style="font-size:11px;color:var(--text2);padding:10px;background:var(--surface);border-radius:var(--radius-sm)">
+      💡 <strong style="color:var(--text)">Flujo de pagos:</strong><br>
+      1. Jugador te Yapea/transfiere<br>
+      2. Tú ves la captura en WhatsApp<br>
+      3. Entras aquí y acreditas el monto<br>
+      4. El jugador ya tiene saldo para jugar<br><br>
+      <strong style="color:#b07fff">Contraseña por defecto: admin123</strong><br>
+      <span style="color:var(--red)">⚠️ Cámbiala en el código antes de publicar</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== CONFIGURACIÓN =====================
+const CONFIG={
+  adminPass:"Arena$Osmar2024!",   // ← Contraseña secreta del admin
+  waNum:"51935013565",            // ← WhatsApp de Osmar
+  yapeNum:"935013565",            // ← Yape de Osmar
+  yapeTitular:"Osmar Deivis Herrera Lozano",
+  bcpNum:"19106028717012",        // ← Cuenta BCP Soles
+  bcpCCI:"00219110602871701253",  // ← Número interbancario
+  bcpTitular:"Osmar Deivis Herrera Lozano",
+  plinNum:null,                   // ← Sin Plin
+  plinTitular:null,
+  comision:0.15                   // ← 15% de comisión para la casa
+};
+
+// ===================== DATOS =====================
+const CHAMPS=[
+  {id:0,e:"🏃",n:"El Cholito",t:"Corredor",s:{vel:75,fue:50,res:65,sue:60}},
+  {id:1,e:"🥊",n:"El Boxer",t:"Boxeador",s:{vel:55,fue:85,res:70,sue:65}},
+  {id:2,e:"🐴",n:"El Jinete",t:"Jinete",s:{vel:82,fue:60,res:75,sue:55}},
+  {id:3,e:"🏊",n:"La Chinita",t:"Nadadora",s:{vel:65,fue:55,res:82,sue:72}},
+  {id:4,e:"🚴",n:"El Chasqui",t:"Ciclista",s:{vel:78,fue:65,res:72,sue:58}},
+  {id:5,e:"⚽",n:"La Campeona",t:"Futbolista",s:{vel:70,fue:62,res:78,sue:75}},
+  {id:6,e:"🤸",n:"La Gimnasta",t:"Gimnasta",s:{vel:68,fue:58,res:80,sue:80}},
+  {id:7,e:"🏋️",n:"El Forzudo",t:"Levantador",s:{vel:45,fue:95,res:72,sue:55}},
+  {id:8,e:"🧘",n:"El Zen",t:"Meditador",s:{vel:60,fue:55,res:75,sue:92}},
+];
+const TIPOS={carrera:"🏃",caballos:"🐴",boxeo:"🥊",natacion:"🏊",ciclismo:"🚴",futbol:"⚽"};
+const TNOMBRE={carrera:"Carrera",caballos:"Caballos",boxeo:"Boxeo",natacion:"Natación",ciclismo:"Ciclismo",futbol:"Fútbol"};
+const WEIGHTS={carrera:{vel:.5,fue:.2,res:.2,sue:.1},caballos:{vel:.4,fue:.2,res:.3,sue:.1},boxeo:{vel:.2,fue:.5,res:.2,sue:.1},natacion:{vel:.3,fue:.2,res:.4,sue:.1},ciclismo:{vel:.4,fue:.3,res:.2,sue:.1},futbol:{vel:.3,fue:.3,res:.25,sue:.15}};
+const TRAINS=[
+  {ico:"🥗",n:"Dieta sana",desc:"+5 RES, +3 SUE",cost:2,fn:s=>{s.res=cap(s.res+5);s.sue=cap(s.sue+3);}},
+  {ico:"🏋️",n:"Pesas",desc:"+8 FUE, +2 VEL",cost:3,fn:s=>{s.fue=cap(s.fue+8);s.vel=cap(s.vel+2);}},
+  {ico:"⚡",n:"Sprint",desc:"+8 VEL",cost:2.5,fn:s=>{s.vel=cap(s.vel+8);}},
+  {ico:"🧠",n:"Táctica",desc:"+8 SUE",cost:2,fn:s=>{s.sue=cap(s.sue+8);}},
+  {ico:"💊",n:"Vitaminas",desc:"+5 TODO",cost:6,fn:s=>{Object.keys(s).forEach(k=>s[k]=cap(s[k]+5));}},
+  {ico:"🥩",n:"Proteína",desc:"+10 FUE, +3 RES",cost:4,fn:s=>{s.fue=cap(s.fue+10);s.res=cap(s.res+3);}},
+];
+const RECARGAS=[
+  {amt:1,lbl:"Prueba",bonus:0},
+  {amt:5,lbl:"Básico",bonus:0},
+  {amt:10,lbl:"Starter",bonus:1},
+  {amt:20,lbl:"Popular",bonus:3},
+  {amt:50,lbl:"Pro",bonus:8},
+  {amt:100,lbl:"Champion",bonus:20},
+];
+
+// ===================== ESTADO =====================
+let soles=10, casaTotal=0, totalPartidas=0, totalPozo=0;
+let selId=null, myChamp=null;
+let salas=[], historial=[];
+let salaActivaId=null, racing=false;
+let recSelAmt=0, recSelBonus=0;
+
+// ===================== TUTORIAL =====================
+const TUTORIAL_STEPS=[
+  {ico:"🏆",title:"Bienvenido a Arena Champions",desc:"Este es un juego de apuestas con campeones virtuales. Vas a entrenar a tu personaje para que compita y te gane dinero real. Vamos paso a paso.",tip:"🔑 Puedes volver a ver este tutorial en cualquier momento tocando el botón ? arriba."},
+  {ico:"💳",title:"Paso 1: Recarga tu saldo",desc:"Para jugar necesitas saldo. Ve a la pestaña 💳 Recargar, elige cuánto quieres meter (mínimo S/. 1) y Yapea o transfiere al número indicado. Envía la captura y en 5 minutos tienes tu saldo.",tip:"💡 Si recargas S/. 10 o más, recibes saldo de bono gratis."},
+  {ico:"⭐",title:"Paso 2: Elige tu campeón",desc:"Ve a ⭐ Campeón. Tienes 9 campeones distintos: el Cholito corredor, el Boxer, el Jinete de caballos, la Chinita nadadora, y más. Cada uno tiene stats distintos.",tip:"💡 Elige según el deporte que más juegas. Para boxeo, el Boxer. Para carreras, el Cholito."},
+  {ico:"💪",title:"Paso 3: Entrénalo",desc:"Una vez elegido tu campeón, puedes entrenarlo. Cada entrenamiento cuesta soles y sube sus stats. Más entrenamiento = más chances de ganar la competencia.",tip:"💡 Vitaminas (+5 en todo) es la más eficiente si tienes presupuesto."},
+  {ico:"🎮",title:"Paso 4: Crea o entra a una sala",desc:"Ve a 🎮 Sala. Crea tu propia sala eligiendo el tipo de competencia (carrera, boxeo, caballos, etc.), cuánto apostamos cada uno y cuántos jugadores máximo. Los bots entran automáticamente.",tip:"💡 Si hay 4 jugadores apostando S/. 5 cada uno, el pozo es S/. 20."},
+  {ico:"🔥",title:"Paso 5: Apuesta y compite",desc:"En 🔥 Apostar vas a ver la competencia en vivo. El sistema calcula el ganador según los stats de cada campeón. Si el tuyo gana, el premio se acredita automáticamente.",tip:"💰 Premio = Pozo total − 15% de comisión. Si el pozo es S/. 20, el ganador recibe S/. 17."},
+  {ico:"💸",title:"Paso 6: Retira tus ganancias",desc:"Cuando quieras retirar tu saldo, escríbenos al WhatsApp del juego. Te enviamos tu plata por Yape en minutos. Mínimo de retiro S/. 5.",tip:"✅ ¡Ya sabes todo! Empieza recargando tu primer sol."},
+];
+
+let tutStep=0;
+function abrirTutorial(){tutStep=0;renderTutStep();document.getElementById("tutorialOverlay").style.display="flex";}
+function cerrarTutorial(){document.getElementById("tutorialOverlay").style.display="none";}
+function tutNext(){
+  if(tutStep>=TUTORIAL_STEPS.length-1){cerrarTutorial();return;}
+  tutStep++;renderTutStep();
+}
+function renderTutStep(){
+  const st=TUTORIAL_STEPS[tutStep];
+  document.getElementById("tutEmoji").textContent=st.ico;
+  const prog=document.getElementById("tutProgress");
+  prog.innerHTML=TUTORIAL_STEPS.map((_,i)=>`<div class="tut-dot${i===tutStep?" on":""}"></div>`).join("");
+  const stepsEl=document.getElementById("tutSteps");
+  stepsEl.innerHTML=`
+    <div class="tut-step active">
+      <div class="tut-step-title"><span class="tut-step-ico">${st.ico}</span>${st.title}</div>
+      <div class="tut-step-desc">${st.desc}</div>
+      <div class="tut-tip">💡 ${st.tip}</div>
+    </div>`;
+  const btn=document.getElementById("tutNextBtn");
+  btn.textContent=tutStep>=TUTORIAL_STEPS.length-1?"¡EMPEZAR! →":"SIGUIENTE →";
+}
+
+// ===================== TOOLTIPS =====================
+function showTip(id,title,desc){
+  document.getElementById("tooltipTitle").innerHTML=title;
+  document.getElementById("tooltipDesc").innerHTML=desc;
+  document.getElementById("tooltipOverlay").style.display="flex";
+}
+function cerrarTooltip(){document.getElementById("tooltipOverlay").style.display="none";}
+
+// ===================== UTILS =====================
+function cap(v){return Math.min(Math.max(v,0),100);}
+function fmt(n){return"S/. "+parseFloat(n).toFixed(2);}
+function sc(v){return v>=75?"#00d68f":v>=55?"#FFB800":"#ff4d4d";}
+function upd(){document.getElementById("wSoles").textContent=fmt(soles);document.getElementById("wCasa").textContent=fmt(casaTotal);}
+function notif(msg,type="ok"){
+  const n=document.getElementById("notif");
+  n.className=`notif show n${type}`;
+  n.innerHTML=`${type==="ok"?"✅":type==="fail"?"⚠️":"ℹ️"} ${msg}`;
+  clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove("show"),3500);
+}
+function copiar(id){
+  const txt=document.getElementById(id).textContent;
+  navigator.clipboard.writeText(txt).then(()=>notif("Número copiado: "+txt)).catch(()=>notif("Copia manual: "+txt,"info"));
+}
+function goTab(id,el){
+  document.querySelectorAll(".sec").forEach(s=>s.classList.remove("on"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));
+  document.getElementById("sec-"+id).classList.add("on");
+  if(el&&el.classList)el.classList.add("on");
+  if(id==="sala")renderRooms();
+  if(id==="historial")renderHist();
+  if(id==="apostar")renderSalaActiva();
+}
+
+// ===================== PAGO INFO =====================
+function initPago(){
+  document.getElementById("yapeNum").textContent=CONFIG.yapeNum;
+  document.getElementById("yapeTitular").textContent="Titular: "+CONFIG.yapeTitular;
+  document.getElementById("bcpNum").textContent=CONFIG.bcpNum;
+  document.getElementById("bcpCCI").textContent="CCI: "+CONFIG.bcpCCI;
+  document.getElementById("bcpTitular").textContent="Titular: "+CONFIG.bcpTitular;
+}
+function abrirWA(tipo){
+  let msg="";
+  if(tipo==="recarga"){
+    const b=recSelBonus>0?` (con bono de ${fmt(recSelBonus)})`:"";
+    msg=`Hola! Quiero recargar ${recSelAmt>0?fmt(recSelAmt):"saldo"}${b} en Arena Champions. Adjunto mi captura de pago.`;
+  } else {
+    msg="Hola! Quiero retirar mis ganancias de Arena Champions. Mi saldo actual es "+fmt(soles);
+  }
+  window.open(`https://wa.me/${CONFIG.waNum}?text=${encodeURIComponent(msg)}`,"_blank");
+}
+
+// ===================== RECARGAS =====================
+function initRecargas(){
+  document.getElementById("recGrid").innerHTML=RECARGAS.map((r,i)=>`
+    <div class="ritem" id="ri${i}" onclick="selRec(${i})">
+      <div class="r-amt">${fmt(r.amt)}</div>
+      <div class="r-lbl">${r.lbl}</div>
+      ${r.bonus>0?`<div class="r-bonus">+${fmt(r.bonus)} gratis</div>`:""}
+    </div>`).join("");
+}
+function selRec(i){
+  document.querySelectorAll(".ritem").forEach(r=>r.classList.remove("sel"));
+  document.getElementById("ri"+i).classList.add("sel");
+  const r=RECARGAS[i];
+  recSelAmt=r.amt;recSelBonus=r.bonus;
+  document.getElementById("recSelBox").style.display="block";
+  document.getElementById("recSelAmt").textContent=fmt(r.amt);
+  document.getElementById("recSelBonus").textContent=r.bonus>0?`Recibirás ${fmt(r.amt+r.bonus)} en tu cuenta (incluye bono)`:`Recibirás ${fmt(r.amt)} en tu cuenta`;
+}
+
+// ===================== CAMPEONES =====================
+function renderChamps(){
+  document.getElementById("champsGrid").innerHTML=CHAMPS.map(c=>`
+    <div class="cc ${selId===c.id?"sel":""}" onclick="pickChamp(${c.id})">
+      <span class="ce">${c.e}</span>
+      <div class="cn">${c.n}</div>
+      <div class="ct">${c.t}</div>
+      ${Object.entries(c.s).map(([k,v])=>`
+        <div class="srow"><span class="slbl">${k.toUpperCase()}</span>
+        <div class="sbar"><div style="width:${v}%;height:100%;border-radius:2px;background:${sc(v)}"></div></div>
+        </div>`).join("")}
+    </div>`).join("");
+}
+function pickChamp(id){selId=id;renderChamps();}
+function confirmarChamp(){
+  if(selId===null){notif("Elige un campeón primero","fail");return;}
+  const base=CHAMPS[selId];
+  myChamp={...base,s:{...base.s}};
+  notif(`¡${myChamp.n} es tu campeón!`);
+  document.getElementById("panelEntrenar").style.display="block";
+  document.getElementById("champTitleName").textContent=myChamp.n;
+  renderStats();renderTrainBtns();
+}
+function renderStats(){
+  if(!myChamp)return;
+  const s=myChamp.s;
+  document.getElementById("statsDisplay").innerHTML=
+    [["Velocidad","vel","#4d9fff"],["Fuerza","fue","#ff4d4d"],["Resistencia","res","#00d68f"],["Suerte","sue","#FFB800"]].map(([l,k,c])=>`
+      <div class="stat-row">
+        <span class="stat-lbl">${l}</span>
+        <div class="stat-bar"><div class="stat-fill" style="width:${Math.min(s[k],100)}%;background:${c}"></div></div>
+        <span class="stat-val" style="color:${c}">${Math.round(s[k])}</span>
+      </div>`).join("");
+}
+function renderTrainBtns(){
+  document.getElementById("trainBtns").innerHTML=TRAINS.map((t,i)=>`
+    <button class="btn btn-ghost btn-sm" onclick="doTrain(${i})" style="display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left">
+      <span>${t.ico} ${t.n}</span>
+      <span style="color:var(--gold);font-size:10px;flex-shrink:0">${fmt(t.cost)}</span>
+    </button>`).join("");
+}
+function doTrain(i){
+  if(!myChamp){notif("Elige tu campeón primero","fail");return;}
+  const t=TRAINS[i];
+  if(soles<t.cost){notif("Sin saldo. Ve a 💳 Recargar primero","fail");return;}
+  soles-=t.cost;t.fn(myChamp.s);upd();renderStats();
+  notif(`${t.ico} ${t.n} completado! ${t.desc}`);
+}
+
+// ===================== SALAS =====================
+function crearSala(){
+  if(!myChamp){notif("Elige tu campeón primero","fail");return;}
+  const nombre=document.getElementById("salaName").value.trim()||"Sala "+(salas.length+1);
+  const tipo=document.getElementById("salaType").value;
+  const apuesta=parseFloat(document.getElementById("salaApuesta").value);
+  const maxJ=parseInt(document.getElementById("salaMax").value);
+  if(!apuesta||apuesta<1){notif("Mínimo S/. 1 de apuesta","fail");return;}
+  if(soles<apuesta){notif("Sin saldo suficiente. Recarga primero","fail");return;}
+  soles-=apuesta;upd();
+  const numBots=Math.min(Math.floor(Math.random()*4)+1,maxJ<999?maxJ-1:4);
+  const botPool=["😤","🤖","👾","🦁","⚡","😈","🐯","🦊"];
+  const botNames=["Bot Retador","Bot Máquina","Bot Alien","Bot León","Bot Rayo","Bot Diablo"];
+  const sala={id:Date.now(),nombre,tipo,apuesta,maxJ,estado:"esperando",
+    jugadores:[
+      {e:myChamp.e,n:"Tú",apuesta,s:{...myChamp.s},esYo:true},
+      ...Array.from({length:numBots},(_,bi)=>{
+        const bc=CHAMPS[Math.floor(Math.random()*CHAMPS.length)];
+        return{e:botPool[bi%botPool.length],n:botNames[bi%botNames.length],apuesta,
+          s:{vel:35+Math.random()*45,fue:35+Math.random()*45,res:35+Math.random()*45,sue:35+Math.random()*45},esBot:true};
+      })
+    ]};
+  salas.unshift(sala);
+  notif(`Sala "${nombre}" creada con ${sala.jugadores.length} jugadores!`);
+  salaActivaId=sala.id;
+  goTab("apostar",document.querySelectorAll(".tab")[3]);
+  document.querySelectorAll(".tab").forEach((t,i)=>{if(i!==3)t.classList.remove("on");});
+}
+function renderRooms(){
+  const el=document.getElementById("roomList");
+  if(!salas.length){el.innerHTML='<div style="text-align:center;padding:1.5rem;color:var(--text3);font-size:12px">No hay salas. ¡Crea una!</div>';return;}
+  el.innerHTML=salas.slice(0,10).map(s=>{
+    const pozo=s.apuesta*s.jugadores.length;
+    const bc=s.estado==="esperando"?"bw":s.estado==="jugando"?"bl":"bd";
+    const bt=s.estado==="esperando"?"⏳ Esperando":s.estado==="jugando"?"🔴 En vivo":"✅ Finalizada";
+    return`<div class="room-row" onclick="entrarSala(${s.id})">
+      <div class="room-ico">${TIPOS[s.tipo]}</div>
+      <div class="room-info">
+        <div class="room-name">${s.nombre}</div>
+        <div class="room-meta">${TNOMBRE[s.tipo]} · ${s.jugadores.length} jugadores · ${fmt(s.apuesta)} c/u</div>
+      </div>
+      <div style="text-align:right">
+        <div class="room-pozo">${fmt(pozo)}</div>
+        <span class="badge ${bc}">${bt}</span>
+      </div>
+    </div>`;}).join("");
+}
+function entrarSala(id){
+  salaActivaId=id;
+  goTab("apostar",document.querySelectorAll(".tab")[3]);
+  document.querySelectorAll(".tab").forEach((t,i)=>{if(i!==3)t.classList.remove("on");});
+}
+
+// ===================== CARRERA =====================
+function renderSalaActiva(){
+  const el=document.getElementById("salaActivaContent");
+  if(!salaActivaId){el.innerHTML='<div style="text-align:center;padding:3rem 1rem;color:var(--text2);font-size:13px">Primero crea o únete a una sala 🎮</div>';return;}
+  const sala=salas.find(s=>s.id===salaActivaId);
+  if(!sala){el.innerHTML="";return;}
+  const pozo=sala.apuesta*sala.jugadores.length;
+  const comision=pozo*CONFIG.comision;
+  const premio=pozo-comision;
+  el.innerHTML=`
+    <div class="card">
+      <div class="card-title">${TIPOS[sala.tipo]} ${sala.nombre}
+        <span class="hint" onclick="showTip('comp','🔥 Cómo funciona la competencia','El sistema calcula el poder de cada campeón según sus stats y el tipo de competencia. Por ejemplo en boxeo, la fuerza vale más. En carrera, la velocidad. Se añade un factor de suerte para que no sea siempre el mismo. El ganador recibe el pozo menos el 15% de comisión automáticamente.')">?</span>
+      </div>
+      <div class="pozo-box">
+        <div class="pozo-lbl">Pozo Total</div>
+        <div class="pozo-num">${fmt(pozo)}</div>
+        <div class="pozo-meta">
+          <div class="pm"><div class="pm-v" style="color:var(--green)">${fmt(premio)}</div><div class="pm-l">Al ganador</div></div>
+          <div class="pm"><div class="pm-v" style="color:var(--gold)">${fmt(comision)}</div><div class="pm-l">Casa 15%</div></div>
+          <div class="pm"><div class="pm-v">${sala.jugadores.length}</div><div class="pm-l">Jugadores</div></div>
+        </div>
+      </div>
+      <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:7px">Participantes:</div>
+      <div class="jug-g">
+        ${sala.jugadores.map(j=>`
+          <div class="jug">
+            <span class="je">${j.e}</span>
+            <div class="jn">${j.n}</div>
+            <div class="jb">${fmt(j.apuesta)}</div>
+          </div>`).join("")}
+        ${sala.jugadores.length<sala.maxJ&&sala.maxJ<999?`<div class="jslot">+ Libre</div>`:""}
+      </div>
+      <div id="trackBox"></div>
+      <div id="resultBox"></div>
+      <button class="btn btn-red btn-full" id="startBtn" onclick="iniciarCarrera()" style="margin-top:8px">
+        🚀 ¡Iniciar competencia!
+      </button>
+    </div>`;
+}
+
+function calcPow(s,tipo){
+  const wt=WEIGHTS[tipo]||WEIGHTS.carrera;
+  return Object.entries(wt).reduce((sum,[k,v])=>sum+(s[k]||50)*v,0)+(Math.random()*20-10);
+}
+
+async function iniciarCarrera(){
+  if(racing)return;
+  const sala=salas.find(s=>s.id===salaActivaId);
+  if(!sala||sala.estado==="finalizada")return;
+  racing=true;sala.estado="jugando";
+  const sb=document.getElementById("startBtn");
+  sb.disabled=true;sb.textContent="🏁 Compitiendo...";
+  document.getElementById("resultBox").innerHTML="";
+  const jug=sala.jugadores;
+  document.getElementById("trackBox").innerHTML=`
+    <div class="track-wrap">
+      ${jug.map((j,i)=>`
+        <div class="lane">
+          <div class="lane-lbl">${j.e} ${j.n}</div>
+          <div class="lane-tr">
+            <div class="runner" id="r${i}" style="left:2%">${j.e}</div>
+            <div class="finish"></div>
+          </div>
+        </div>`).join("")}
+    </div>`;
+  const powers=jug.map(j=>calcPow(j.s,sala.tipo));
+  const maxPow=Math.max(...powers);
+  const positions=jug.map(()=>2);
+  const TARGET=82;
+  for(let step=0;step<55;step++){
+    await new Promise(r=>setTimeout(r,95));
+    powers.forEach((pow,i)=>{
+      if(positions[i]>=TARGET)return;
+      const spd=(pow/maxPow)*(TARGET/38)*(0.55+Math.random()*.9);
+      positions[i]=Math.min(positions[i]+spd,TARGET+(pow===maxPow?4:0));
+      const el=document.getElementById("r"+i);
+      if(el)el.style.left=positions[i]+"%";
+    });
+    if(Math.max(...positions)>=TARGET)break;
+  }
+  const winIdx=powers.indexOf(maxPow);
+  const winner=jug[winIdx];
+  const pozo=sala.apuesta*jug.length;
+  const comision=pozo*CONFIG.comision;
+  const premio=pozo-comision;
+  casaTotal+=comision;totalPartidas++;totalPozo+=pozo;
+  const yoGane=winner.esYo;
+  if(yoGane)soles+=premio;
+  sala.estado="finalizada";upd();
+  historial.unshift({sala:sala.nombre,tipo:sala.tipo,winner:winner.n,yoGane,pozo,premio,comision,jugadores:jug.length,fecha:new Date().toLocaleTimeString()});
+  document.getElementById("resultBox").innerHTML=`
+    <div class="${yoGane?"res-win":"res-lose"}">
+      <div class="res-title">${yoGane?"🏆 ¡GANASTE!":"😔 NO FUE ESTA VEZ"}</div>
+      <div class="res-sub">
+        Ganó: ${winner.e} ${winner.n}<br>
+        ${yoGane?`Premio: <strong style="color:var(--green);font-size:15px">+${fmt(premio)}</strong> acreditado a tu saldo`:`Tu saldo descontado: ${fmt(sala.apuesta)}`}<br>
+        Comisión casa: ${fmt(comision)}
+      </div>
+    </div>`;
+  sb.disabled=false;
+  sb.textContent=yoGane?"💰 ¡Retirar ganancias!":"🔄 Nueva sala";
+  sb.className="btn btn-full "+(yoGane?"btn-green":"btn-ghost");
+  sb.onclick=yoGane?()=>abrirWA("retiro"):()=>{salaActivaId=null;goTab("sala",document.querySelectorAll(".tab")[2]);document.querySelectorAll(".tab").forEach((t,i)=>{if(i!==2)t.classList.remove("on");});};
+  racing=false;
+}
+
+// ===================== HISTORIAL =====================
+function renderHist(){
+  document.getElementById("stP").textContent=totalPartidas;
+  document.getElementById("stA").textContent=fmt(totalPozo);
+  document.getElementById("stC").textContent=fmt(casaTotal);
+  const el=document.getElementById("histContent");
+  if(!historial.length){el.innerHTML='<div style="text-align:center;padding:2rem;color:var(--text3);font-size:12px">Sin partidas aún</div>';return;}
+  el.innerHTML=historial.slice(0,15).map(h=>`
+    <div class="hist-row">
+      <div>
+        <div class="hist-name">${TIPOS[h.tipo]} ${h.sala}</div>
+        <div class="hist-meta">${h.jugadores} jugadores · Ganó: ${h.winner} · ${h.fecha}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="hist-amt" style="color:${h.yoGane?"#00d68f":"#ff4d4d"}">${h.yoGane?"+"+fmt(h.premio):"-"+fmt(h.pozo/h.jugadores)}</div>
+        <div class="hist-casa">Casa: +${fmt(h.comision)}</div>
+      </div>
+    </div>`).join("");
+}
+
+// ===================== ADMIN =====================
+function adminAcreditar(){
+  const pass=document.getElementById("adminPass").value;
+  const jugador=document.getElementById("adminJugador").value.trim();
+  const monto=parseFloat(document.getElementById("adminMonto").value);
+  if(pass!==CONFIG.adminPass){notif("Contraseña incorrecta","fail");return;}
+  if(!monto||monto<0.5){notif("Ingresa un monto válido","fail");return;}
+  soles+=monto;upd();
+  notif(`✅ Acreditado ${fmt(monto)} ${jugador?"a "+jugador:""}`);
+  document.getElementById("adminJugador").value="";
+  document.getElementById("adminMonto").value="";
+  document.getElementById("adminPass").value="";
+}
+
+// ===================== INIT =====================
+renderChamps();
+initPago();
+initRecargas();
+upd();
+renderTutStep();
+// El tutorial se abre solo la primera vez
+setTimeout(()=>{
+  if(!localStorage.getItem("tutVisto")){
+    document.getElementById("tutorialOverlay").style.display="flex";
+    localStorage.setItem("tutVisto","1");
+  }
+},500);
+</script>
+</body>
+</html>
